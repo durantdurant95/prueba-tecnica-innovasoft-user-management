@@ -46,7 +46,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (token) router.replace("/");
+    if (token) router.replace("/home");
   }, [token, router]);
 
   const validate = () => {
@@ -72,7 +72,7 @@ export default function LoginPage() {
       }
       showSnackbar(`Bienvenido, ${data.username}.`, "success");
       login(data.token, data.userid, data.username);
-      router.push("/");
+      router.push("/home");
     } catch {
       showSnackbar(
         "Credenciales inválidas. Por favor verifique su usuario y contraseña.",
