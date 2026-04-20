@@ -1,10 +1,10 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
+import { useSnackbar } from "@/context/SnackbarContext";
 import { loginRequest, setAuthToken } from "@/lib/api";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import {
-  Alert,
   Box,
   Button,
   Checkbox,
@@ -25,6 +25,7 @@ const REMEMBER_KEY = "remembered_username";
 export default function LoginPage() {
   const router = useRouter();
   const { login, token } = useAuth();
+  const { showSnackbar } = useSnackbar();
 
   const [username, setUsername] = useState(() =>
     typeof window !== "undefined"
@@ -42,7 +43,6 @@ export default function LoginPage() {
     username?: string;
     password?: string;
   }>({});
-  const [apiError, setApiError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -59,7 +59,6 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setApiError(null);
     if (!validate()) return;
 
     setLoading(true);
@@ -71,11 +70,13 @@ export default function LoginPage() {
       } else {
         localStorage.removeItem(REMEMBER_KEY);
       }
+      showSnackbar(`Bienvenido, ${data.username}.`, "success");
       login(data.token, data.userid, data.username);
       router.push("/");
     } catch {
-      setApiError(
+      showSnackbar(
         "Credenciales inválidas. Por favor verifique su usuario y contraseña.",
+        "error",
       );
     } finally {
       setLoading(false);
@@ -97,12 +98,6 @@ export default function LoginPage() {
         <Typography variant="h6" align="center" gutterBottom>
           Iniciar Sesión
         </Typography>
-
-        {apiError && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {apiError}
-          </Alert>
-        )}
 
         <Box
           component="form"
