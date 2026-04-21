@@ -19,10 +19,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (!loaded || !token) return null;
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh" }}>
+    <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#f4f6f8" }}>
       <TopBar onMenuToggle={() => setDrawerOpen((v) => !v)} />
       <Sidebar open={drawerOpen} />
-      <>{children}</>
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          mt: "64px",
+          transition: "margin 0.2s",
+          p: { xs: 2, sm: 3 },
+          minHeight: "calc(100vh - 64px)",
+          bgcolor: "#f4f6f8",
+        }}
+      >
+        {children}
+      </Box>
     </Box>
   );
 }
