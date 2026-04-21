@@ -11,7 +11,10 @@ export default function HomePage() {
         marginTop: 8,
       }}
     >
-      <Typography variant="h3" sx={{ fontWeight: "bold" }}>
+      <Typography
+        variant="h3"
+        sx={{ fontWeight: "bold", color: "primary.main" }}
+      >
         Bienvenido
       </Typography>
     </Box>
