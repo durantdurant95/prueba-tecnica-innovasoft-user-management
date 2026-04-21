@@ -1,11 +1,16 @@
 "use client";
 
-import { ClienteFormState, UseClienteFormReturn } from "@/hooks/useClienteForm";
+import {
+  ClienteFormState,
+  FormErrors,
+  UseClienteFormReturn,
+} from "@/hooks/useClienteForm";
 import {
   Box,
   Button,
   CircularProgress,
   FormControl,
+  FormHelperText,
   Grid,
   InputLabel,
   MenuItem,
@@ -35,13 +40,15 @@ function field(
   key: keyof ClienteFormState,
   form: ClienteFormState,
   setField: Props["setField"],
+  errors: FormErrors,
   required = true,
   multiline = false,
 ) {
   const max = FIELD_MAX[key];
+  const errMsg = errors[key];
   return (
     <Grid size={{ xs: 12, sm: 6 }}>
-      <FormControl fullWidth required={required}>
+      <FormControl fullWidth required={required} error={!!errMsg}>
         <InputLabel shrink>{label}</InputLabel>
         <OutlinedInput
           label={label}
@@ -54,6 +61,7 @@ function field(
           multiline={multiline}
           rows={multiline ? 3 : undefined}
         />
+        {errMsg && <FormHelperText>{errMsg}</FormHelperText>}
       </FormControl>
     </Grid>
   );
@@ -62,6 +70,7 @@ function field(
 export default function ClienteForm({
   title,
   form,
+  errors,
   intereses,
   loading,
   submitting,
@@ -133,17 +142,24 @@ export default function ClienteForm({
       {/* Form */}
       <Box sx={{ px: 3, pb: 3 }}>
         <Grid container spacing={2}>
-          {field("Nombre *", "nombre", form, setField)}
-          {field("Apellidos *", "apellidos", form, setField)}
-          {field("Identificación *", "identificacion", form, setField)}
-          {field("Teléfono Celular *", "telefonoCelular", form, setField)}
-          {field("Teléfono Otro *", "telefonoOtro", form, setField)}
-          {field("Dirección *", "direccion", form, setField)}
+          {field("Nombre *", "nombre", form, setField, errors)}
+          {field("Apellidos *", "apellidos", form, setField, errors)}
+          {field("Identificación *", "identificacion", form, setField, errors)}
+          {field(
+            "Teléfono Celular *",
+            "telefonoCelular",
+            form,
+            setField,
+            errors,
+          )}
+          {field("Teléfono Otro *", "telefonoOtro", form, setField, errors)}
+          {field("Dirección *", "direccion", form, setField, errors)}
           {field(
             "Reseña Personal *",
             "resenaPersonal",
             form,
             setField,
+            errors,
             true,
             true,
           )}
@@ -154,7 +170,14 @@ export default function ClienteForm({
               label="Fecha de Nacimiento *"
               value={form.fNacimiento}
               onChange={(v) => setField("fNacimiento", v)}
-              slotProps={{ textField: { fullWidth: true, required: true } }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  required: true,
+                  error: !!errors.fNacimiento,
+                  helperText: errors.fNacimiento,
+                },
+              }}
             />
           </Grid>
 
@@ -164,13 +187,20 @@ export default function ClienteForm({
               label="Fecha de Afiliación *"
               value={form.fAfiliacion}
               onChange={(v) => setField("fAfiliacion", v)}
-              slotProps={{ textField: { fullWidth: true, required: true } }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  required: true,
+                  error: !!errors.fAfiliacion,
+                  helperText: errors.fAfiliacion,
+                },
+              }}
             />
           </Grid>
 
           {/* Sexo */}
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth required>
+            <FormControl fullWidth required error={!!errors.sexo}>
               <InputLabel>Sexo *</InputLabel>
               <Select
                 label="Sexo *"
@@ -180,12 +210,13 @@ export default function ClienteForm({
                 <MenuItem value="M">Masculino</MenuItem>
                 <MenuItem value="F">Femenino</MenuItem>
               </Select>
+              {errors.sexo && <FormHelperText>{errors.sexo}</FormHelperText>}
             </FormControl>
           </Grid>
 
           {/* Intereses */}
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth required>
+            <FormControl fullWidth required error={!!errors.interesId}>
               <InputLabel>Intereses *</InputLabel>
               <Select
                 label="Intereses *"
@@ -198,6 +229,9 @@ export default function ClienteForm({
                   </MenuItem>
                 ))}
               </Select>
+              {errors.interesId && (
+                <FormHelperText>{errors.interesId}</FormHelperText>
+              )}
             </FormControl>
           </Grid>
 

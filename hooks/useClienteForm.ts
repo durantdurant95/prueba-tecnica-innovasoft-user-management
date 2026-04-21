@@ -63,8 +63,11 @@ function mapApiToForm(data: ClienteDetalle): ClienteFormState {
   };
 }
 
+export type FormErrors = Partial<Record<keyof ClienteFormState, string>>;
+
 export type UseClienteFormReturn = {
   form: ClienteFormState;
+  errors: FormErrors;
   intereses: Interes[];
   loading: boolean;
   submitting: boolean;
@@ -82,6 +85,7 @@ export function useClienteForm(id?: string): UseClienteFormReturn {
   const isEdit = !!id;
 
   const [form, setForm] = useState<ClienteFormState>(emptyForm);
+  const [errors, setErrors] = useState<FormErrors>({});
   const [intereses, setIntereses] = useState<Interes[]>([]);
   const [loadingIntereses, setLoadingIntereses] = useState(true);
   const [loadingCliente, setLoadingCliente] = useState(isEdit);
@@ -112,10 +116,37 @@ export function useClienteForm(id?: string): UseClienteFormReturn {
     value: ClienteFormState[K],
   ) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => ({ ...prev, [key]: undefined }));
+  };
+
+  const validate = (): boolean => {
+    const next: FormErrors = {};
+    const required: (keyof ClienteFormState)[] = [
+      "nombre",
+      "apellidos",
+      "identificacion",
+      "telefonoCelular",
+      "telefonoOtro",
+      "direccion",
+      "resenaPersonal",
+      "fNacimiento",
+      "fAfiliacion",
+      "sexo",
+      "interesId",
+    ];
+    for (const key of required) {
+      const val = form[key];
+      if (!val || (typeof val === "string" && !val.trim())) {
+        next[key] = "Campo requerido";
+      }
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
   const submit = async () => {
     if (!userId || !token) return;
+    if (!validate()) return;
     setSubmitting(true);
     try {
       setAuthToken(token);
@@ -151,6 +182,7 @@ export function useClienteForm(id?: string): UseClienteFormReturn {
 
   return {
     form,
+    errors,
     intereses,
     loading: loadingIntereses || loadingCliente,
     submitting,
